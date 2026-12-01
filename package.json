@@ -43,7 +43,7 @@
     "react": "^19.2.8",
     "sonner": "^2.0.8",
     "ssh2": "^1.17.0",
-    "ws": "^8.21.3"
+    "ws": "^8.23.1"
   },
   "termix": {
     "patches": [
@@ -55,7 +55,7 @@
       "@xterm/xterm": "$@xterm/xterm"
     },
     "glob@12": "^14.0.4",
-    "minimatch@10": "^11.0.5"
+    "minimatch@10": "^11.0.9"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": [
