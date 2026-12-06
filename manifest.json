@@ -1,7 +1,7 @@
 {
   "id": "docker",
   "name": "Docker",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Manage Docker and Podman containers on your hosts over SSH, with logs, stats and a console.",
   "author": {
     "name": "Termix"
@@ -110,6 +110,36 @@
               {
                 "value": "podman",
                 "labelKey": "settings.host.containerRuntime.podman"
+              }
+            ]
+          },
+          {
+            "key": "dockerPath",
+            "type": "string",
+            "labelKey": "settings.host.dockerPath.label",
+            "descriptionKey": "settings.host.dockerPath.description",
+            "default": "",
+            "requires": "enableDocker"
+          },
+          {
+            "key": "dockerSudo",
+            "type": "select",
+            "labelKey": "settings.host.dockerSudo.label",
+            "descriptionKey": "settings.host.dockerSudo.description",
+            "requires": "enableDocker",
+            "default": "none",
+            "options": [
+              {
+                "value": "none",
+                "labelKey": "settings.host.dockerSudo.none"
+              },
+              {
+                "value": "password",
+                "labelKey": "settings.host.dockerSudo.password"
+              },
+              {
+                "value": "passwordless",
+                "labelKey": "settings.host.dockerSudo.passwordless"
               }
             ]
           },

@@ -5,7 +5,7 @@ import type {
 } from "@termix-ssh/plugin-sdk/backend";
 import { containerCommand } from "./container-runtime.js";
 import { PS_STATE_FORMAT } from "./container-state.js";
-import { readDockerHostSettings } from "./host-settings.js";
+import { readDockerCli } from "./host-settings.js";
 import { execOnClient, type DockerSessions } from "./sessions.js";
 import { listFormat, parseContainerList } from "./routes.js";
 import { countContainers } from "./summary.js";
@@ -54,18 +54,19 @@ function createRunner(ctx: PluginContext, sessions: DockerSessions) {
         sessions.exec(
           session,
           containerCommand(
-            session.runtime,
+            session.cli,
             build(session.isWindows),
             session.isWindows,
           ),
         ),
       );
     }
-    const { runtime } = await readDockerHostSettings(ctx, hostId);
+    const cli = await readDockerCli(ctx, hostId);
     return ctx.ssh.withConnection<string, Client>(
       hostId,
       { pool: POOL, purpose: "docker", profile: "session" },
-      (client) => execOnClient(client, containerCommand(runtime, build(false))),
+      (client) =>
+        execOnClient(client, containerCommand(cli, build(false)), cli),
     );
   };
 }

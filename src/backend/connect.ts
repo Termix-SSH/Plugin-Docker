@@ -16,6 +16,7 @@ import type {
   PluginSshPromptRequest,
 } from "@termix-ssh/plugin-sdk/backend";
 import type { ContainerRuntime } from "./container-runtime.js";
+import type { DockerCli } from "./docker-cli.js";
 import type { DockerSessions } from "./sessions.js";
 import {
   connectionLog,
@@ -176,6 +177,7 @@ export interface StartConnectInput {
   userId: string;
   host: PluginSshHost;
   runtime: ContainerRuntime;
+  cli: DockerCli;
   logs: ConnectionLogLine[];
 }
 
@@ -190,7 +192,7 @@ export async function startConnect(
   log: DockerLogger,
   input: StartConnectInput,
 ): Promise<ConnectStep> {
-  const { sessionId, userId, host, runtime, logs } = input;
+  const { sessionId, userId, host, runtime, cli, logs } = input;
   const hostId = host.id;
   const authType = (host.authType as string) || "none";
   const credentialless = !(await ctx.ssh.requiresSecret(authType));
@@ -288,6 +290,7 @@ export async function startConnect(
           hostId,
           userId,
           runtime,
+          cli,
           isWindows: false,
           lastActive: Date.now(),
           activeOperations: 0,

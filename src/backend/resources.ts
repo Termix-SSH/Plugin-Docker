@@ -339,7 +339,7 @@ export function registerResourceRoutes(
     sessions.run(session, () =>
       sessions.exec(
         session,
-        containerCommand(session.runtime, args, session.isWindows),
+        containerCommand(session.cli, args, session.isWindows),
       ),
     );
 

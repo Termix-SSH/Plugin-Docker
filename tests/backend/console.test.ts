@@ -144,6 +144,32 @@ describe("docker console", () => {
     );
   });
 
+  it("runs the console through sudo with the password on stdin", async () => {
+    const { client, shells } = consoleClient();
+    const mock = await activated(client);
+    disposals.push(...mock.disposals);
+    await mock.ctx.settings.setHost(7, "dockerSudo", "password");
+    await mock.ctx.settings.setHost(7, "dockerPath", "/opt/bin/docker");
+    mock.ctx.ssh.resolveHost = (async () =>
+      sshHost(7, { sudoPassword: "sudo-pw" })) as never;
+    const socket = await openConsole(mock);
+    socket.message({
+      type: "connect",
+      data: {
+        hostConfig: { id: 7, ip: "10.0.0.7" },
+        containerId: "abc123",
+        shell: "bash",
+      },
+    });
+    await until(() => socket.sent.some((m) => m.type === "connected"));
+    const index = client.commands.findIndex((c) => c.includes("exec -it"));
+    expect(client.commands[index]).toContain("script -qfec");
+    expect(client.commands[index]).toContain("'/opt/bin/docker'");
+    expect(client.options[index]).toEqual({});
+    expect(shells[0].written[0]).toBe("sudo-pw\n");
+    expect(client.commands.join("\n")).not.toContain("sudo-pw");
+  });
+
   it("refuses a host id that resolves to another machine", async () => {
     const mock = await activated(consoleClient().client);
     disposals.push(...mock.disposals);

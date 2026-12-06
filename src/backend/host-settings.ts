@@ -1,14 +1,24 @@
-import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import type {
+  PluginContext,
+  PluginSshHost,
+} from "@termix-ssh/plugin-sdk/backend";
+import { type ContainerRuntime } from "./container-runtime.js";
 import {
-  normalizeContainerRuntime,
-  type ContainerRuntime,
-} from "./container-runtime.js";
+  cliFromSettings,
+  cliPathRefused,
+  sudoPasswordFor,
+  type DockerCli,
+} from "./docker-cli.js";
 
 const PLUGIN_ID = "docker";
 
 export interface DockerHostSettings {
   enabled: boolean;
   runtime: ContainerRuntime;
+  /** The CLI to call, without the sudo password. */
+  cli: DockerCli;
+  /** A CLI path was saved but is not a plain absolute path, so it is ignored. */
+  cliPathRefused: boolean;
 }
 
 export async function readDockerHostSettings(
@@ -16,10 +26,37 @@ export async function readDockerHostSettings(
   hostId: number,
 ): Promise<DockerHostSettings> {
   const values = await ctx.settings.getAll("host", hostId);
+  const cli = cliFromSettings(values);
   return {
     enabled: values.enableDocker === true,
-    runtime: normalizeContainerRuntime(values.containerRuntime),
+    runtime: cli.runtime,
+    cli,
+    cliPathRefused: cliPathRefused(values),
   };
+}
+
+/**
+ * The CLI of a host, with its sudo password when Docker runs through sudo
+ * with the saved password. Pass the host when it is already resolved.
+ */
+export async function readDockerCli(
+  ctx: PluginContext,
+  hostId: number,
+  host?: PluginSshHost | null,
+): Promise<DockerCli> {
+  const { cli } = await readDockerHostSettings(ctx, hostId);
+  return withSudoPassword(ctx, cli, hostId, host);
+}
+
+export async function withSudoPassword(
+  ctx: PluginContext,
+  cli: DockerCli,
+  hostId: number,
+  host?: PluginSshHost | null,
+): Promise<DockerCli> {
+  if (cli.sudo !== "password") return cli;
+  const sudoPassword = await sudoPasswordFor(ctx, hostId, host);
+  return sudoPassword ? { ...cli, sudoPassword } : cli;
 }
 
 export const DEFAULT_STACKS_ROOT = "/opt/stacks";
@@ -89,6 +126,16 @@ export function normalizeImportedHost(
     nested.containerRuntime ?? asObject(raw.dockerConfig)?.runtime;
   if (runtime === "docker" || runtime === "podman") {
     out.containerRuntime = runtime;
+  }
+  if (typeof nested.dockerPath === "string") {
+    out.dockerPath = nested.dockerPath;
+  }
+  if (
+    nested.dockerSudo === "none" ||
+    nested.dockerSudo === "password" ||
+    nested.dockerSudo === "passwordless"
+  ) {
+    out.dockerSudo = nested.dockerSudo;
   }
 
   return Object.keys(out).length > 0 ? out : null;

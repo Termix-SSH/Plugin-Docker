@@ -97,21 +97,18 @@ export function registerUpdates(
     }
     if (image.includes("@")) return { status: "pinned" };
     const local = await runCommand(
-      session.client,
-      `${containerCommand(session.runtime, `image inspect ${shellQuote(image)} --format '{{json .RepoDigests}}'`)} 2>/dev/null`,
+      session,
+      `${containerCommand(session.cli, `image inspect ${shellQuote(image)} --format '{{json .RepoDigests}}'`)} 2>/dev/null`,
     );
     if (local.code !== 0) return { status: "unknown", reason: "local" };
     const remoteCommand =
       session.runtime === "podman"
         ? `skopeo inspect --format '{{.Digest}}' docker://${shellQuote(image)}`
         : containerCommand(
-            session.runtime,
+            session.cli,
             `buildx imagetools inspect ${shellQuote(image)} --format '{{.Manifest.Digest}}'`,
           );
-    const remote = await runCommand(
-      session.client,
-      `${remoteCommand} 2>/dev/null`,
-    );
+    const remote = await runCommand(session, `${remoteCommand} 2>/dev/null`);
     if (remote.code !== 0) return { status: "unknown", reason: "registry" };
     return compareDigests(parseRepoDigests(local.output), remote.output);
   };
@@ -152,8 +149,8 @@ export function registerUpdates(
     try {
       const images = await sessions.run(session, async () => {
         const listed = await runCommand(
-          session.client,
-          `${containerCommand(session.runtime, "ps -a --format '{{.Image}}'")} 2>/dev/null`,
+          session,
+          `${containerCommand(session.cli, "ps -a --format '{{.Image}}'")} 2>/dev/null`,
         );
         if (listed.code !== 0) throw new Error("Could not list containers");
         const names = [
@@ -242,8 +239,8 @@ export function registerUpdates(
     try {
       const outcome = await sessions.run(session, async () => {
         const inspected = await runCommand(
-          session.client,
-          `${containerCommand(session.runtime, `inspect ${containerId}`)} 2>&1`,
+          session,
+          `${containerCommand(session.cli, `inspect ${containerId}`)} 2>&1`,
         );
         if (inspected.code !== 0) return { missing: true as const };
         const details = JSON.parse(inspected.output) as Array<{
@@ -263,17 +260,14 @@ export function registerUpdates(
             .map((file) => `-f ${shellQuote(file)}`)
             .join(" ");
           const base = `cd ${shellQuote(target.workingDir)} && ${containerCommand(
-            session.runtime,
+            session.cli,
             `compose -p ${target.project} ${files}`.trim(),
           )}`;
           for (const step of [
             `pull ${target.service}`,
             `up -d ${target.service}`,
           ]) {
-            const result = await runCommand(
-              session.client,
-              `${base} ${step} 2>&1`,
-            );
+            const result = await runCommand(session, `${base} ${step} 2>&1`);
             output += result.output;
             if (result.code !== 0) {
               throw Object.assign(new Error("Update failed"), { output });
@@ -282,8 +276,8 @@ export function registerUpdates(
         } else {
           if (!IMAGE_RE.test(image)) throw new Error("Image cannot be pulled");
           const result = await runCommand(
-            session.client,
-            `${containerCommand(session.runtime, `pull ${shellQuote(image)}`)} 2>&1`,
+            session,
+            `${containerCommand(session.cli, `pull ${shellQuote(image)}`)} 2>&1`,
           );
           output = result.output;
           if (result.code !== 0) {
