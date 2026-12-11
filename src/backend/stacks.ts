@@ -8,7 +8,6 @@ import {
   STACK_SERVICE_ACTIONS as SERVICE_ACTIONS,
   STACK_SERVICE_RE as SERVICE_RE,
   composeArgsFor,
-  containerCommand,
   parseJsonLines,
   parseServices,
   parseStackStatus,
@@ -17,6 +16,7 @@ import {
   type StackAction,
   type StackSummary,
 } from "@termix-ssh/plugin-sdk/host-scripts";
+import { containerCommand, prepareExec } from "./docker-cli.js";
 import { readStacksHostSettings } from "./host-settings.js";
 import { getErrorMessage, type DockerLogger } from "./helpers.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
@@ -46,14 +46,23 @@ interface CommandResult {
   output: string;
 }
 
-/** Runs a command and keeps stdout and stderr together, whatever the exit code. */
+/**
+ * Runs a command on a session and keeps stdout and stderr together, whatever
+ * the exit code. In sudo password mode the password is the first stdin line.
+ */
 export function runCommand(
-  client: Client,
+  session: Pick<DockerSession, "client" | "cli">,
   command: string,
   stdin?: string,
 ): Promise<CommandResult> {
   return new Promise((resolve, reject) => {
-    client.exec(command, (err, stream) => {
+    let run: ReturnType<typeof prepareExec>;
+    try {
+      run = prepareExec(session.cli, command);
+    } catch (error) {
+      return reject(error);
+    }
+    session.client.exec(run.command, (err, stream) => {
       if (err) return reject(err);
       let output = "";
       stream.on("data", (data: Buffer) => {
@@ -66,6 +75,7 @@ export function runCommand(
         resolve({ code: code ?? 0, output }),
       );
       stream.on("error", reject);
+      if (run.stdin) stream.write(run.stdin);
       if (stdin !== undefined) stream.end(stdin);
     });
   });
@@ -200,7 +210,7 @@ export function registerStacks(
   };
 
   const compose = (session: DockerSession, args: string) =>
-    containerCommand(session.runtime, `compose ${args}`, false);
+    containerCommand(session.cli, `compose ${args}`, false);
 
   const fail = (
     res: Response,
@@ -248,7 +258,7 @@ export function registerStacks(
 
   const loadProjects = async (session: DockerSession) => {
     const result = await runCommand(
-      session.client,
+      session,
       compose(session, "ls -a --format json") + " 2>&1",
     );
     if (result.code !== 0) {
@@ -393,7 +403,7 @@ export function registerStacks(
     try {
       await sessions.run(session, async () => {
         const made = await runCommand(
-          session.client,
+          session,
           `mkdir -p ${shellQuote(root)} && mkdir ${shellQuote(dir)} 2>&1`,
         );
         if (made.code !== 0) {
@@ -466,13 +476,13 @@ export function registerStacks(
         }
         const managed = files !== null;
         const ps = await runCommand(
-          session.client,
+          session,
           stackCommand(session, root, name, managed, "ps -a --format json"),
         );
         const services = ps.code === 0 ? parseServices(ps.output) : [];
         const declared = managed
           ? await runCommand(
-              session.client,
+              session,
               stackCommand(session, root, name, true, "config --services"),
             )
           : { code: 1, output: "" };
@@ -683,7 +693,7 @@ export function registerStacks(
     try {
       const result = await sessions.run(session, () =>
         runCommand(
-          session.client,
+          session,
           `${compose(session, `--project-directory ${shellQuote(dir)} -f - config -q`)} 2>&1`,
           composeText,
         ),
@@ -771,7 +781,7 @@ export function registerStacks(
           removeVolumes: body.removeVolumes === true,
         })) {
           const result = await runCommand(
-            session.client,
+            session,
             stackCommand(session, root, name, managed, args),
           );
           out += result.output;
@@ -781,7 +791,7 @@ export function registerStacks(
         }
         if (action === "destroy" && managed && body.removeFiles === true) {
           await runCommand(
-            session.client,
+            session,
             `rm -rf -- ${shellQuote(`${root}/${name}`)}`,
           );
         }
@@ -855,7 +865,7 @@ export function registerStacks(
       const logs = await sessions.run(session, async () => {
         const managed = await isManaged(session, `${root}/${name}`);
         const result = await runCommand(
-          session.client,
+          session,
           stackCommand(
             session,
             root,

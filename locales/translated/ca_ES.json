@@ -308,6 +308,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "Camí de la CLI",
+        "description": "Camí complet al programa docker o podman, per a amfitrions on no està al PATH, com /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker a QNAP. Deixa-ho buit per utilitzar el runtime anterior."
+      },
+      "dockerSudo": {
+        "label": "Executar Docker",
+        "description": "Com s'executen les ordres de Docker en aquest amfitrió. Sudo amb contrasenya utilitza la contrasenya de Sudo desada per a aquest amfitrió.",
+        "none": "Directament",
+        "password": "Amb sudo i la contrasenya de Sudo desada",
+        "passwordless": "Amb sudo sense contrasenya"
+      },
       "showPanel": {
         "label": "Mostra el panell de contenidors als terminals",
         "description": "Permet que el panell de contenidors s'obri al costat del terminal SSH d'aquest amfitrió."

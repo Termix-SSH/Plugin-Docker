@@ -308,6 +308,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "Putanja do CLI alata",
+        "description": "Potpuna putanja do programa docker ili podman, za hostove gdje se ne nalazi u PATH-u, npr. /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker na QNAP-u. Ostavite prazno za korištenje gore navedenog runtime okruženja."
+      },
+      "dockerSudo": {
+        "label": "Pokretanje Dockera",
+        "description": "Način na koji se Docker naredbe izvršavaju na ovom hostu. Opcija 'Sudo s lozinkom' koristi lozinku za sudo spremljenu za ovaj host.",
+        "none": "Izravno",
+        "password": "Sudo s spremljenom lozinkom",
+        "passwordless": "Sudo bez lozinke"
+      },
       "showPanel": {
         "label": "Prikaži ploču s kontejnerima u terminalima",
         "description": "Otvori ploču s kontejnerima uz SSH terminal ovog hosta."

@@ -309,6 +309,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "Ścieżka CLI",
+        "description": "Pełna ścieżka do programu docker lub podman, dla hostów, gdzie nie znajduje się on w zmiennej PATH, np. /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker na QNAP. Pozostaw puste, aby użyć środowiska wykonawczego zdefiniowanego powyżej."
+      },
+      "dockerSudo": {
+        "label": "Uruchomienie Dockera",
+        "description": "Sposób uruchamiania poleceń Docker na tym hoście. Opcja sudo z hasłem używa zapisanego hasła sudo dla tego hosta.",
+        "none": "Bezpośrednio",
+        "password": "Z sudo i zapisanym hasłem sudo",
+        "passwordless": "Z sudo bez hasła"
+      },
       "showPanel": {
         "label": "Pokaż panel kontenerów w terminalach",
         "description": "Pozwól, aby panel kontenerów otwierał się obok terminala SSH tego hosta."

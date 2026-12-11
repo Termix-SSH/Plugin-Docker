@@ -307,6 +307,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "CLI asukoh",
+        "description": "Täielik tee docker- või podman-programmini, neil hostidel, kus see ei ole PATH-is, näiteks /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker QNAP-il. Jäta tühjaks, et kasutada ülal olevat käivitaja."
+      },
+      "dockerSudo": {
+        "label": "Docker käivitamine",
+        "description": "Kuidas Docker-i käsud sellel hostil käivituvad. Sudo parooliga kasutab selle hosti jaoks salvestatud Sudo parooli.",
+        "none": "Otse",
+        "password": "Sudo ja salvestatud Sudo parooliga",
+        "passwordless": "Paroolita sudo-ga"
+      },
       "showPanel": {
         "label": "Kuvage konteineride paneel terminaalides",
         "description": "Luba konteineride paneel avada selle hosti SSH-terminaali kõrval."

@@ -6,11 +6,14 @@ import type {
   PluginContext,
   PluginWebSocketConnection,
 } from "@termix-ssh/plugin-sdk/backend";
+import { type ContainerRuntime } from "./container-runtime.js";
 import {
+  consoleCommand,
   containerCommand,
-  type ContainerRuntime,
-} from "./container-runtime.js";
-import { readDockerHostSettings } from "./host-settings.js";
+  prepareExec,
+  type DockerCli,
+} from "./docker-cli.js";
+import { readDockerHostSettings, withSudoPassword } from "./host-settings.js";
 import {
   CONTAINER_ID_RE,
   HOST_ADDRESS_MISMATCH_MESSAGE,
@@ -39,40 +42,42 @@ interface ConsoleSession {
 
 function shellExists(
   client: Client,
-  runtime: ContainerRuntime,
+  cli: DockerCli,
   containerId: string,
   shell: string,
 ): Promise<boolean> {
   return new Promise((resolve) => {
-    client.exec(
-      containerCommand(runtime, `exec ${containerId} which ${shell}`),
-      (err, stream) => {
-        if (err) return resolve(false);
-        let output = "";
-        stream.on("data", (data: Buffer) => {
-          output += data.toString();
-        });
-        stream.on("close", (code: number) =>
-          resolve(code === 0 && output.trim().length > 0),
-        );
-        stream.stderr.on("data", () => {});
-        stream.stderr.on("error", () => {});
-        stream.on("error", () => resolve(false));
-      },
+    const run = prepareExec(
+      cli,
+      containerCommand(cli, `exec ${containerId} which ${shell}`),
     );
+    client.exec(run.command, (err, stream) => {
+      if (err) return resolve(false);
+      if (run.stdin) stream.write(run.stdin);
+      let output = "";
+      stream.on("data", (data: Buffer) => {
+        output += data.toString();
+      });
+      stream.on("close", (code: number) =>
+        resolve(code === 0 && output.trim().length > 0),
+      );
+      stream.stderr.on("data", () => {});
+      stream.stderr.on("error", () => {});
+      stream.on("error", () => resolve(false));
+    });
   });
 }
 
 async function pickShell(
   client: Client,
-  runtime: ContainerRuntime,
+  cli: DockerCli,
   containerId: string,
   requested: string | undefined,
 ): Promise<string> {
-  if (requested && (await shellExists(client, runtime, containerId, requested)))
+  if (requested && (await shellExists(client, cli, containerId, requested)))
     return requested;
   for (const shell of ["bash", "sh", "ash"]) {
-    if (await shellExists(client, runtime, containerId, shell)) return shell;
+    if (await shellExists(client, cli, containerId, shell)) return shell;
   }
   return "sh";
 }
@@ -233,20 +238,18 @@ export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
         };
         session = current;
 
-        const shellToUse = await pickShell(
-          client,
-          settings.runtime,
-          containerId,
-          shell,
-        );
+        const cli = await withSudoPassword(ctx, settings.cli, host.id, host);
+        const shellToUse = await pickShell(client, cli, containerId, shell);
         if (session !== current) return;
 
+        const run = consoleCommand(
+          cli,
+          `exec -it ${containerId} /bin/${shellToUse}`,
+          { cols, rows },
+        );
         client.exec(
-          containerCommand(
-            settings.runtime,
-            `exec -it ${containerId} /bin/${shellToUse}`,
-          ),
-          { pty: { term: "xterm-256color", cols, rows } },
+          run.command,
+          run.pty ? { pty: { term: "xterm-256color", cols, rows } } : {},
           (err, stream) => {
             if (err) {
               send({
@@ -260,6 +263,7 @@ export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
               return;
             }
             current.stream = stream;
+            if (run.stdin) stream.write(run.stdin);
 
             // Buffers split multi-byte UTF-8 sequences across chunks.
             const decoder = new StringDecoder("utf-8");

@@ -307,6 +307,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "CLI-pad",
+        "description": "Volledig pad naar het docker- of podman-programma, voor hosts waar het niet in de PATH staat, zoals /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker op QNAP. Laat leeg om de hierboven genoemde runtime te gebruiken."
+      },
+      "dockerSudo": {
+        "label": "Docker uitvoeren",
+        "description": "Hoe Docker-opdrachten op deze host worden uitgevoerd. Sudo met wachtwoord gebruikt het opgeslagen Sudo-wachtwoord voor deze host.",
+        "none": "Direct",
+        "password": "Met sudo en het opgeslagen Sudo-wachtwoord",
+        "passwordless": "Met sudo zonder wachtwoord"
+      },
       "showPanel": {
         "label": "Toon het containers-paneel in terminals",
         "description": "Laat het containers-paneel open naast de SSH-terminal van deze host."

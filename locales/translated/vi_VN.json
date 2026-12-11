@@ -306,6 +306,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "Đường dẫn CLI",
+        "description": "Đường dẫn đầy đủ đến chương trình docker hoặc podman, dành cho các host không có trong PATH, ví dụ: /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker trên QNAP. Để trống để sử dụng runtime ở trên."
+      },
+      "dockerSudo": {
+        "label": "Chạy Docker",
+        "description": "Cách các lệnh Docker được thực thi trên host này. Tùy chọn Sudo với mật khẩu sẽ sử dụng Mật khẩu Sudo đã lưu cho host này.",
+        "none": "Trực tiếp",
+        "password": "Sử dụng sudo và Mật khẩu Sudo đã lưu",
+        "passwordless": "Sử dụng sudo không cần mật khẩu"
+      },
       "showPanel": {
         "label": "Hiển thị bảng containers trong terminal",
         "description": "Cho phép bảng containers mở bên cạnh terminal SSH của host này."

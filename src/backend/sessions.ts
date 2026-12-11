@@ -1,6 +1,7 @@
 import type { Client } from "ssh2";
 import type { PluginSchedule } from "@termix-ssh/plugin-sdk/backend";
 import type { ContainerRuntime } from "./container-runtime.js";
+import { prepareExec, type DockerCli } from "./docker-cli.js";
 import type { DockerLogger } from "./helpers.js";
 
 const SESSION_IDLE_MS = 60 * 60 * 1000;
@@ -14,6 +15,8 @@ export interface DockerSession {
   hostId: number;
   userId: string;
   runtime: ContainerRuntime;
+  /** The host's CLI path and sudo mode, with the sudo password if it uses it. */
+  cli: DockerCli;
   isWindows: boolean;
   lastActive: number;
   activeOperations: number;
@@ -46,11 +49,25 @@ export interface DockerSessions {
   closeAll: () => void;
 }
 
-/** Runs one command and resolves stdout, rejecting on a non-zero exit. */
-export function execOnClient(client: Client, command: string): Promise<string> {
+/**
+ * Runs one command and resolves stdout, rejecting on a non-zero exit. With a
+ * CLI in sudo password mode the password goes in as the first stdin line.
+ */
+export function execOnClient(
+  client: Client,
+  command: string,
+  cli?: DockerCli,
+): Promise<string> {
   return new Promise((resolve, reject) => {
-    client.exec(command, (err, stream) => {
+    let run: ReturnType<typeof prepareExec>;
+    try {
+      run = prepareExec(cli, command);
+    } catch (error) {
+      return reject(error);
+    }
+    client.exec(run.command, (err, stream) => {
       if (err) return reject(err);
+      if (run.stdin) stream.write(run.stdin);
       let stdout = "";
       let stderr = "";
       stream.on("close", (code: number) => {
@@ -165,11 +182,11 @@ export function createDockerSessions(
     exec: async (session, command) => {
       const started = Date.now();
       try {
-        return await execOnClient(session.client, command);
+        return await execOnClient(session.client, command, session.cli);
       } catch (error) {
         log.warn("Docker command failed", {
           hostId: session.hostId,
-          command: command.match(/\b(?:docker|podman) (\S+)/)?.[1],
+          command: command.match(/(?:\bdocker|\bpodman|') (\S+)/)?.[1],
           durationMs: Date.now() - started,
           error: error instanceof Error ? error.message : String(error),
         });

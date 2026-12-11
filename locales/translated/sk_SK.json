@@ -309,6 +309,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "Cesta k CLI",
+        "description": "Úplná cesta k programu docker alebo podman, pre hostiteľov, kde nie je v PATH, napr. /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker na QNAP. Nechajte prázdne, ak chcete použiť runtime vyššie."
+      },
+      "dockerSudo": {
+        "label": "Spustiť Docker",
+        "description": "Ako sa spúšťajú príkazy Dockeru na tomto hostiteľovi. Sudo s heslom používa uložené Sudo heslo pre tohoto hostiteľa.",
+        "none": "Priamo",
+        "password": "S sudo a uloženým Sudo heslom",
+        "passwordless": "S sudo bez hesla"
+      },
       "showPanel": {
         "label": "Zobraziť panel kontajnerov v termináloch",
         "description": "Nechajte panel kontajnerov otvorený vedľa SSH terminálu tohto hostiteľa."

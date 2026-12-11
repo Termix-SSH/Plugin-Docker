@@ -307,6 +307,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "Kommandolinjepath",
+        "description": "Fullstendig sti til docker- eller podman-programmet, for vertsmaskiner der det ikke er i PATH, som /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker på QNAP. La stå tomt for å bruke kjøretiden over."
+      },
+      "dockerSudo": {
+        "label": "Kjør Docker",
+        "description": "Hvordan Docker-kommandoer kjøres på denne vertsmaskinen. Sudo med passord bruker det lagrede Sudo-passordet for denne vertsmaskinen.",
+        "none": "Direkte",
+        "password": "Med sudo og det lagrede Sudo-passordet",
+        "passwordless": "Med passordløs sudo"
+      },
       "showPanel": {
         "label": "Vis container-panelet i terminaler",
         "description": "La container-panelet åpne ved siden av SSH-terminalen for denne verten."

@@ -309,6 +309,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "Pot do ukazne vrstice",
+        "description": "Polna pot do programa docker ali podman, za gostitelje, kjer ni v spremenljivki PATH, na primer /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker na QNAP. Pustite prazno, da uporabite zgoraj navedeno okolje za izvajanje."
+      },
+      "dockerSudo": {
+        "label": "Zaženi Docker",
+        "description": "Kako se ukazi Docker izvajajo na tem gostitelju. Sudo z geslom uporabi shranjeno sudo geslo za tega gostitelja.",
+        "none": "Neposredno",
+        "password": "S sudo in shranjenim sudo geslom",
+        "passwordless": "S sudo brez gesla"
+      },
       "showPanel": {
         "label": "Prikaži ploščo kontejnerjev v terminalih",
         "description": "Omogoči odpiranje plošče kontejnerjev ob SSH terminalu tega gostitelja."

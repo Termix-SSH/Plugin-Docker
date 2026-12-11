@@ -308,6 +308,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "Komandrindas ceļš",
+        "description": "Pilns ceļš uz docker vai podman programmu, tiem hostiem, kur tā nav PATH mainīgajā, piemēram, /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker QNAP ierīcēs. Atstājiet tukšu, lai izmantotu augstāk norādīto izpildvidi."
+      },
+      "dockerSudo": {
+        "label": "Docker izpilde",
+        "description": "Kā šajā hostā tiek izpildītas Docker komandas. Sudo ar paroli izmanto šim hostam saglabāto Sudo paroli.",
+        "none": "Tieši",
+        "password": "Ar sudo un saglabāto Sudo paroli",
+        "passwordless": "Ar sudo bez paroles"
+      },
       "showPanel": {
         "label": "Rādīt konteineru paneli termināļos",
         "description": "Ļaujiet konteineru panelim atvērties blakus šī hosta SSH terminālim."

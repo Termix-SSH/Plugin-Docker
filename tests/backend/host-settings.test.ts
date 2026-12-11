@@ -64,12 +64,16 @@ describe("docker host settings", () => {
     expect(await readDockerHostSettings(server.mock.ctx, 7)).toEqual({
       enabled: false,
       runtime: "docker",
+      cli: { runtime: "docker", path: null, sudo: "none" },
+      cliPathRefused: false,
     });
     await server.mock.ctx.settings.setHost(7, "enableDocker", true);
     await server.mock.ctx.settings.setHost(7, "containerRuntime", "podman");
     expect(await readDockerHostSettings(server.mock.ctx, 7)).toEqual({
       enabled: true,
       runtime: "podman",
+      cli: { runtime: "podman", path: null, sudo: "none" },
+      cliPathRefused: false,
     });
   });
 
@@ -82,6 +86,16 @@ describe("docker host settings", () => {
         },
       }),
     ).toEqual({ enableDocker: true, containerRuntime: "podman" });
+  });
+
+  it("carries the CLI path and sudo mode from an export", () => {
+    expect(
+      normalizeImportedHost({
+        pluginSettings: {
+          docker: { dockerPath: "/opt/bin/docker", dockerSudo: "password" },
+        },
+      }),
+    ).toEqual({ dockerPath: "/opt/bin/docker", dockerSudo: "password" });
   });
 
   it("reads 2.8 flat fields and proxmox-created rows", () => {

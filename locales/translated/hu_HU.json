@@ -307,6 +307,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "CLI elérési út",
+        "description": "A docker vagy podman program teljes elérési útja, olyan hosztek esetén, ahol nem szerepel a PATH-ban, például /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker a QNAP-on. Hagyd üresen, ha a fenti futtató környezetet szeretnéd használni."
+      },
+      "dockerSudo": {
+        "label": "Docker futtatása",
+        "description": "Hogyan futnak a Docker parancsok ezen a hoszten. A jelszavas sudo a hoszthez mentett Sudo jelszót használja.",
+        "none": "Közvetlenül",
+        "password": "Sudo-val és a mentett Sudo jelszóval",
+        "passwordless": "Jelszó nélküli sudo-val"
+      },
       "showPanel": {
         "label": "Konténerek panel megjelenítése a terminálokban",
         "description": "Hagyja, hogy a konténerek panel nyitva maradjon ezen a hoszon az SSH terminál mellett."

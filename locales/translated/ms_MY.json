@@ -306,6 +306,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "Laluan CLI",
+        "description": "Laluan penuh ke program docker atau podman, untuk hos di mana ia tidak berada dalam PATH, seperti /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker pada QNAP. Kosongkan untuk menggunakan masa berjalan di atas."
+      },
+      "dockerSudo": {
+        "label": "Jalankan Docker",
+        "description": "Bagaimana arahan Docker dijalankan pada hos ini. Sudo dengan kata laluan menggunakan Kata Laluan Sudo yang disimpan untuk hos ini.",
+        "none": "Secara langsung",
+        "password": "Dengan sudo dan Kata Laluan Sudo yang disimpan",
+        "passwordless": "Dengan sudo tanpa kata laluan"
+      },
       "showPanel": {
         "label": "Paparkan panel kontena dalam terminal",
         "description": "Biarkan panel kontena dibuka di sebelah terminal SSH hos ini."

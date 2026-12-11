@@ -308,6 +308,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "נתיב CLI",
+        "description": "הנתיב המלא לתוכנית docker או podman, עבור מארחים שבהם היא אינה נמצאת ב-PATH, כמו /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker ב-QNAP. השאר ריק כדי להשתמש בסביבת הרuntime שצוינה למעלה."
+      },
+      "dockerSudo": {
+        "label": "הפעל את Docker",
+        "description": "כיצד פקודות Docker מופעלות במארח זה. שימוש ב-sudo עם סיסמה משתמש בסיסמת ה-Sudo שנשמרה עבור מארח זה.",
+        "none": "באופן ישיר",
+        "password": "עם sudo וסיסמת ה-Sudo שנשמרה",
+        "passwordless": "עם sudo ללא סיסמה"
+      },
       "showPanel": {
         "label": "הצג את לוח המיכלים בטרמינלים",
         "description": "אפשר לפתוח את לוח המיכלים לצד הטרמינל של SSH עבור מארח זה."

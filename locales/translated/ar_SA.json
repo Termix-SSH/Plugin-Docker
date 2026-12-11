@@ -311,6 +311,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "مسار سطر الأوامر",
+        "description": "المسار الكامل لبرنامج docker أو podman، للمضيفين الذين لا يتوفر فيه على PATH، مثل /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker على QNAP. اتركه فارغًا لاستخدام وقت التشغيل أعلاه."
+      },
+      "dockerSudo": {
+        "label": "تشغيل Docker",
+        "description": "كيفية تشغيل أوامر Docker على هذا المضيف. استخدام sudo مع كلمة المرور يستخدم كلمة مرور sudo المحفوظة لهذا المضيف.",
+        "none": "مباشرة",
+        "password": "باستخدام sudo وكلمة مرور sudo المحفوظة",
+        "passwordless": "باستخدام sudo بدون كلمة مرور"
+      },
       "showPanel": {
         "label": "إظهار لوحة الحاويات في الطرفيات",
         "description": "اترك لوحة الحاويات مفتوحة بجانب طرفية SSH الخاصة بهذا المضيف."

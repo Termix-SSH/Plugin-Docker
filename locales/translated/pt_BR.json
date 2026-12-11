@@ -308,6 +308,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "Caminho do CLI",
+        "description": "Caminho completo para o programa docker ou podman, para hosts onde ele não está no PATH, como /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker no QNAP. Deixe vazio para usar o runtime acima."
+      },
+      "dockerSudo": {
+        "label": "Executar Docker",
+        "description": "Como os comandos do Docker são executados neste host. Sudo com senha usa a Senha Sudo salva para este host.",
+        "none": "Diretamente",
+        "password": "Com sudo e a Senha Sudo salva",
+        "passwordless": "Com sudo sem senha"
+      },
       "showPanel": {
         "label": "Mostrar painel de contêineres nos terminais",
         "description": "Permitir que o painel de contêineres abra ao lado do terminal SSH deste host."

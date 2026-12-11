@@ -1,13 +1,11 @@
 import type { Client } from "ssh2";
 import type { Request, Response, Router } from "express";
 import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
-import {
-  containerCommand,
-  countContainers,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+import { countContainers } from "@termix-ssh/plugin-sdk/host-scripts";
 import { PS_STATE_FORMAT } from "./container-state.js";
 import { getErrorMessage } from "./helpers.js";
-import { readDockerHostSettings } from "./host-settings.js";
+import { containerCommand } from "./docker-cli.js";
+import { readDockerCli, readDockerHostSettings } from "./host-settings.js";
 import { execOnClient } from "./sessions.js";
 
 const POOL = "docker";
@@ -73,7 +71,7 @@ export async function readContainerOutput(
   ctx: PluginContext,
   hostId: number,
 ): Promise<string> {
-  const { runtime } = await readDockerHostSettings(ctx, hostId);
+  const cli = await readDockerCli(ctx, hostId);
   return withTimeout(
     ctx.ssh.withConnection<string, Client>(
       hostId,
@@ -81,7 +79,8 @@ export async function readContainerOutput(
       (client) =>
         execOnClient(
           client,
-          containerCommand(runtime, `ps -a --format ${PS_STATE_FORMAT}`),
+          containerCommand(cli, `ps -a --format ${PS_STATE_FORMAT}`),
+          cli,
         ),
     ),
     TIMEOUT_MS,

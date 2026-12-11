@@ -307,6 +307,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "Διαδρομή CLI",
+        "description": "Πλήρης διαδρομή προς το πρόγραμμα docker ή podman, για hosts όπου δεν βρίσκεται στο PATH, όπως /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker στο QNAP. Αφήστε κενό για να χρησιμοποιηθεί το runtime παραπάνω."
+      },
+      "dockerSudo": {
+        "label": "Εκτέλεση Docker",
+        "description": "Πώς εκτελούνται οι εντολές Docker σε αυτό το host. Το Sudo με κωδικό χρησιμοποιεί τον αποθηκευμένο Κωδικό Sudo για αυτό το host.",
+        "none": "Άμεσα",
+        "password": "Με sudo και τον αποθηκευμένο Κωδικό Sudo",
+        "passwordless": "Με sudo χωρίς κωδικό"
+      },
       "showPanel": {
         "label": "Εμφάνιση πίνακα containers στα terminals",
         "description": "Αφήστε τον πίνακα containers ανοιχτό δίπλα στο SSH terminal αυτού του host."

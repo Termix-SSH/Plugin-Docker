@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+### Added
+
+- A CLI path per host, for hosts where docker is not on the PATH like QNAP Container Station
+- Run Docker directly, with sudo and the host's saved Sudo Password, or with passwordless sudo, per host
+
 ## 1.4.0
 
 ### Added

@@ -308,6 +308,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "Calea CLI",
+        "description": "Calea completă către programul docker sau podman, pentru gazde unde acesta nu se află în PATH, cum ar fi /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker pe QNAP. Lăsați gol pentru a utiliza runtime-ul de mai sus."
+      },
+      "dockerSudo": {
+        "label": "Execută Docker",
+        "description": "Cum se execută comenzile Docker pe această gazdă. Sudo cu parolă utilizează Parola Sudo salvată pentru această gazdă.",
+        "none": "Direct",
+        "password": "Cu sudo și parola Sudo salvată",
+        "passwordless": "Cu sudo fără parolă"
+      },
       "showPanel": {
         "label": "Afișează panoul de containere în terminale",
         "description": "Permite panoului de containere să se deschidă lângă terminalul SSH al acestui gazdă."

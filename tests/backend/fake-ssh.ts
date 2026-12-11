@@ -40,6 +40,8 @@ export type ExecReply =
  */
 export class FakeClient extends EventEmitter {
   commands: string[] = [];
+  /** The exec options of each command, like a pty request. */
+  options: unknown[] = [];
   streams: FakeStream[] = [];
   ended = false;
 
@@ -62,6 +64,9 @@ export class FakeClient extends EventEmitter {
         : maybeCallback
     ) as (err: Error | undefined, stream: FakeStream) => void;
     this.commands.push(command);
+    this.options.push(
+      typeof optionsOrCallback === "function" ? undefined : optionsOrCallback,
+    );
     const stream = new FakeStream();
     this.streams.push(stream);
     const match = this.replies.find(([pattern]) => pattern.test(command));

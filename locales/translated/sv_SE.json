@@ -251,6 +251,7 @@
       "prune": "Ta bort oanvända",
       "image": {
         "title": "Avbilder",
+        "count": "{{count}} bilder",
         "add": "Hämta avbild",
         "save": "Hämta",
         "ref": "Avbild",
@@ -261,6 +262,7 @@
       },
       "volume": {
         "title": "Volym",
+        "count": "{{count}} volymer",
         "add": "Ny volym",
         "save": "Skapa",
         "empty": "Inga volymer på denna host",
@@ -269,6 +271,7 @@
       },
       "network": {
         "title": "Nätverk",
+        "count": "{{count}} nätverk",
         "add": "Nytt nätverk",
         "save": "Skapa",
         "subnet": "Subnät (valfritt)",
@@ -303,6 +306,17 @@
         "description": "Välj kommandoradsverktyget som används för behållarhantering på denna värd",
         "docker": "Docker",
         "podman": "Podman"
+      },
+      "dockerPath": {
+        "label": "CLI-sökväg",
+        "description": "Fullständig sökväg till docker- eller podman-programmet, för värdar där det inte finns med i PATH, till exempel /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker på QNAP. Lämna tomt för att använda körningen ovan."
+      },
+      "dockerSudo": {
+        "label": "Kör Docker",
+        "description": "Hur Docker-kommandon körs på denna värd. Sudo med lösenord använder det sparade Sudo-lösenordet för denna värd.",
+        "none": "Direkt",
+        "password": "Med sudo och det sparade Sudo-lösenordet",
+        "passwordless": "Med lösenordsfritt sudo"
       },
       "showPanel": {
         "label": "Visa behållarpanelen i terminaler",

@@ -307,6 +307,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "CLI yolu",
+        "description": "Docker veya podman programının tam yolu; PATH üzerinde olmayan sunucular için (örneğin QNAP'ta /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker). Yukarıdaki çalışma zamanını kullanmak için boş bırakın."
+      },
+      "dockerSudo": {
+        "label": "Docker'ı çalıştır",
+        "description": "Bu sunucuda Docker komutlarının nasıl çalıştırılacağı. Şifreli sudo seçeneği, bu sunucu için kaydedilmiş Sudo Şifresini kullanır.",
+        "none": "Doğrudan",
+        "password": "Sudo ve kaydedilmiş Sudo Şifresi ile",
+        "passwordless": "Şifresiz sudo ile"
+      },
       "showPanel": {
         "label": "Terminalde konteyner panelini göster",
         "description": "Konteyner panelinin bu ana bilgisayarın SSH terminalinin yanında açılmasına izin ver."

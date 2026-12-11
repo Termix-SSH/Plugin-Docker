@@ -306,6 +306,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "เส้นทาง CLI",
+        "description": "เส้นทางเต็มไปยังโปรแกรม docker หรือ podman สำหรับโฮสต์ที่ไม่ได้อยู่ใน PATH เช่น /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker บน QNAP ทิ้งว่างไว้เพื่อใช้ runtime ด้านบน"
+      },
+      "dockerSudo": {
+        "label": "เรียกใช้ Docker",
+        "description": "วิธีการเรียกใช้คำสั่ง Docker บนโฮสต์นี้ ตัวเลือก Sudo พร้อมรหัสผ่านจะใช้รหัสผ่าน Sudo ที่บันทึกไว้สำหรับโฮสต์นี้",
+        "none": "โดยตรง",
+        "password": "ด้วย sudo และรหัสผ่าน Sudo ที่บันทึกไว้",
+        "passwordless": "ด้วย sudo ที่ไม่ต้องใช้รหัสผ่าน"
+      },
       "showPanel": {
         "label": "แสดงแผงคอนเทนเนอร์ในเทอร์มินัล",
         "description": "เปิดแผงคอนเทนเนอร์ไว้ข้างเทอร์มินัล SSH ของโฮสต์นี้"

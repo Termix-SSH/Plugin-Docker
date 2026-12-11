@@ -306,6 +306,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "CLI パス",
+        "description": "docker または podman プログラムへのフルパス。PATH に含まれていないホスト（例：QNAP の /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker）で指定します。空欄の場合は、上記のランタイムを使用します。"
+      },
+      "dockerSudo": {
+        "label": "Docker の実行方法",
+        "description": "このホストでの Docker コマンドの実行方法。パスワード付き sudo は、このホストに保存された Sudo パスワードを使用します。",
+        "none": "直接実行",
+        "password": "sudo と保存された Sudo パスワードを使用",
+        "passwordless": "パスワードなしの sudo を使用"
+      },
       "showPanel": {
         "label": "ターミナルにコンテナパネルを表示する",
         "description": "このホストの SSH ターミナルの横にコンテナパネルを開きます。"

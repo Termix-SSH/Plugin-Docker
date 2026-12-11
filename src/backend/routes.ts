@@ -6,7 +6,6 @@ import type {
 import { answerConnect, startConnect } from "./connect.js";
 import {
   CONTAINER_ACTIONS,
-  containerCommand,
   getRuntimeLabel,
   listFormat,
   parseContainerList,
@@ -15,7 +14,13 @@ import {
   statsFormat,
   type ContainerAction,
 } from "@termix-ssh/plugin-sdk/host-scripts";
-import { readDockerHostSettings } from "./host-settings.js";
+import { containerCommand } from "./docker-cli.js";
+
+const SUDO_FAILED_RE =
+  /sudo: (?:a password is required|\d+ incorrect password|no password was provided|.*not in the sudoers|.*not allowed to)|Sorry, try again|sudo: (?:command )?not found/i;
+const SUDO_FAILED_MESSAGE =
+  "sudo refused the Docker command. Check the Run Docker setting and the saved Sudo Password of this host.";
+import { readDockerHostSettings, withSudoPassword } from "./host-settings.js";
 import { registerStacks } from "./stacks.js";
 import { registerUpdates } from "./updates.js";
 import { registerResourceRoutes } from "./resources.js";
@@ -218,6 +223,16 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
         });
       }
 
+      if (settings.cliPathRefused) {
+        logs.push(
+          connectionLog(
+            "warning",
+            "docker_connecting",
+            "The Docker CLI path for this host is not a plain absolute path, so it is ignored",
+          ),
+        );
+      }
+
       sessions.close(sessionId);
       logs.push(
         connectionLog(
@@ -254,6 +269,7 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
         userId,
         host: target,
         runtime: settings.runtime,
+        cli: await withSudoPassword(ctx, settings.cli, numericHostId, host),
         logs,
       });
       return res.status(step.status).json(step.body);
@@ -520,10 +536,19 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
       try {
         const output = await sessions.exec(
           session,
-          containerCommand(runtime, "--version", session.isWindows),
+          containerCommand(session.cli, "--version", session.isWindows),
         );
         version = parseRuntimeVersion(output);
-      } catch {
+      } catch (error) {
+        if (SUDO_FAILED_RE.test(getErrorMessage(error, ""))) {
+          res.json({
+            available: false,
+            error: SUDO_FAILED_MESSAGE,
+            code: "SUDO_FAILED",
+            runtime,
+          });
+          return;
+        }
         res.json({
           available: false,
           error: `${label} is not installed on this host.`,
@@ -536,12 +561,19 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
       try {
         await sessions.exec(
           session,
-          containerCommand(runtime, "ps", session.isWindows),
+          containerCommand(session.cli, "ps", session.isWindows),
         );
         res.json({ available: true, version, runtime });
       } catch (error) {
         const message = getErrorMessage(error, "");
-        if (message.includes("Cannot connect to the Docker daemon")) {
+        if (SUDO_FAILED_RE.test(message)) {
+          res.json({
+            available: false,
+            error: SUDO_FAILED_MESSAGE,
+            code: "SUDO_FAILED",
+            runtime,
+          });
+        } else if (message.includes("Cannot connect to the Docker daemon")) {
           res.json({
             available: false,
             error: `${label} daemon is not running or accessible`,
@@ -602,7 +634,7 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
         sessions.exec(
           session,
           containerCommand(
-            session.runtime,
+            session.cli,
             `ps ${all ? "-a " : ""}--format ${listFormat(session.isWindows)}`,
             session.isWindows,
           ),
@@ -657,7 +689,7 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
         sessions.exec(
           session,
           containerCommand(
-            session.runtime,
+            session.cli,
             `inspect ${containerId}`,
             session.isWindows,
           ),
@@ -898,7 +930,7 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
     const until = typeof req.query.until === "string" ? req.query.until : "";
 
     let command = containerCommand(
-      session.runtime,
+      session.cli,
       `logs ${containerId}`,
       session.isWindows,
     );
@@ -973,7 +1005,7 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
         sessions.exec(
           session,
           containerCommand(
-            session.runtime,
+            session.cli,
             `stats ${containerId} --no-stream --format ${format}`,
             session.isWindows,
           ),

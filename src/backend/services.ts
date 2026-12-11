@@ -12,7 +12,8 @@ import {
   type ContainerState,
   type DockerEventName,
 } from "./container-state.js";
-import { readDockerHostSettings } from "./host-settings.js";
+import { readDockerCli } from "./host-settings.js";
+import type { DockerCli } from "./docker-cli.js";
 import { execOnClient } from "./sessions.js";
 import { listFormat, parseContainerList } from "./routes.js";
 import {
@@ -90,14 +91,14 @@ function actorOf(ctx: PluginContext): string {
 export function registerServices(ctx: PluginContext, log: DockerLogger): void {
   const runOnHost = async <T>(
     hostId: number,
-    command: (runtime: "docker" | "podman") => string,
+    command: (cli: DockerCli) => string,
     handle: (output: string) => T,
   ): Promise<T> => {
-    const { runtime } = await readDockerHostSettings(ctx, hostId);
+    const cli = await readDockerCli(ctx, hostId);
     const output = await ctx.ssh.withConnection<string, Client>(
       hostId,
       { pool: POOL, purpose: "docker", profile: "session" },
-      (client) => execOnClient(client, command(runtime)),
+      (client) => execOnClient(client, command(cli), cli),
     );
     return handle(output);
   };
@@ -108,9 +109,9 @@ export function registerServices(ctx: PluginContext, log: DockerLogger): void {
       const all = options?.all !== false;
       return runOnHost(
         hostId,
-        (runtime) =>
+        (cli) =>
           containerCommand(
-            runtime,
+            cli,
             `ps ${all ? "-a " : ""}--format ${listFormat(false)}`,
           ),
         (output) =>
@@ -133,7 +134,7 @@ export function registerServices(ctx: PluginContext, log: DockerLogger): void {
         action === "remove" ? `rm ${container}` : `${action} ${container}`;
       await runOnHost(
         hostId,
-        (runtime) => containerCommand(runtime, args),
+        (cli) => containerCommand(cli, args),
         () => undefined,
       );
     },
@@ -166,14 +167,15 @@ export function registerServices(ctx: PluginContext, log: DockerLogger): void {
     try {
       const host = await hostFor(watch);
       if (!host) throw new Error("Host not found");
-      const { runtime } = await readDockerHostSettings(ctx, watch.hostId);
+      const cli = await readDockerCli(ctx, watch.hostId, host);
       const output = await ctx.ssh.withConnection<string, Client>(
         host,
         { pool: POOL, purpose: "docker", profile: "session" },
         (client) =>
           execOnClient(
             client,
-            containerCommand(runtime, `ps -a --format ${PS_STATE_FORMAT}`),
+            containerCommand(cli, `ps -a --format ${PS_STATE_FORMAT}`),
+            cli,
           ),
       );
       const current = parseContainerStates(output);

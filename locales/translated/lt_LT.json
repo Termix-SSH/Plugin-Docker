@@ -309,6 +309,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "CLI kelias",
+        "description": "Pilnas kelias į „docker“ arba „podman“ programą, skirta hostams, kuriuose ji nėra PATH kelyje, pvz., /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker QNAP sistemoje. Palikite tuščią, kad būtų naudojama aukščiau nurodyta vykdomoji aplinka."
+      },
+      "dockerSudo": {
+        "label": "Vykdyti „Docker“",
+        "description": "Kaip šio hosto „Docker“ komandos vykdomos. „Sudo“ su slaptažodžiu naudoja šiam hostui išsaugotą „Sudo“ slaptažodį.",
+        "none": "Tiesiogiai",
+        "password": "Su „sudo“ ir išsaugotu „Sudo“ slaptažodžiu",
+        "passwordless": "Su slaptažodžio nereikalaujančiu „sudo“"
+      },
       "showPanel": {
         "label": "Rodyti konteinerių skydelį terminaluose",
         "description": "Leisti konteinerių skydeliui atsiverti šalia šio hosto SSH terminalo."

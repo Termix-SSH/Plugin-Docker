@@ -307,6 +307,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "CLI-polku",
+        "description": "Kokonaispolku docker- tai podman-ohjelmaan, jos se ei ole PATH:ssa, kuten /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker QNAPissa. Jätä tyhjäksi käyttääksesi yllä olevaa ajonaikaa."
+      },
+      "dockerSudo": {
+        "label": "Suorita Docker",
+        "description": "Miten Docker-komennot suoritetaan tässä isäntäpalvelimessa. Sudo salasanalla käyttää tässä isäntäpalvelimessa tallennettua Sudo-salasanaa.",
+        "none": "Suoraan",
+        "password": "Sudolla ja tallennetulla Sudo-salasanalla",
+        "passwordless": "Salasanattomalla sudolla"
+      },
       "showPanel": {
         "label": "Näytä konttien paneeli terminaaleissa",
         "description": "Salli konttien paneelin avautuminen tämän isäntäpalvelimen SSH-terminaalin viereen."

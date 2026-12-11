@@ -307,6 +307,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "CLI-sti",
+        "description": "Fuld sti til docker- eller podman-programmet, for værter hvor det ikke er i PATH, f.eks. /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker på QNAP. Lad være med at udfylde for at bruge runtime ovenfor."
+      },
+      "dockerSudo": {
+        "label": "Kør Docker",
+        "description": "Sådan kører Docker-kommandoer på denne vært. Sudo med adgangskode bruger den gemte Sudo-adgangskode for denne vært.",
+        "none": "Direkte",
+        "password": "Med sudo og den gemte Sudo-adgangskode",
+        "passwordless": "Med sudo uden adgangskode"
+      },
       "showPanel": {
         "label": "Vis containerpanel i terminaler",
         "description": "Lad containerpanelet åbne ved siden af SSH-terminalen for denne vært."

@@ -306,6 +306,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "CLI 路径",
+        "description": "Docker 或 Podman 程序的完整路径，适用于未将其添加到 PATH 环境变量的主机，例如 QNAP 上的 /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker。留空则使用上方指定的运行时。"
+      },
+      "dockerSudo": {
+        "label": "运行 Docker",
+        "description": "在此主机上执行 Docker 命令的方式。选择“使用密码的 sudo”将使用为此主机保存的 Sudo 密码。",
+        "none": "直接运行",
+        "password": "使用 sudo 和已保存的 Sudo 密码",
+        "passwordless": "使用免密 sudo"
+      },
       "showPanel": {
         "label": "在终端中显示容器面板",
         "description": "让容器面板在此主机的 SSH 终端旁打开。"

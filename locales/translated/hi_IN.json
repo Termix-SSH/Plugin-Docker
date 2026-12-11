@@ -307,6 +307,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "CLI पथ",
+        "description": "Docker या podman प्रोग्राम का पूर्ण पथ, उन होस्ट के लिए जहाँ यह PATH पर नहीं है, जैसे QNAP पर /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker। ऊपर दिए गए रनटाइम का उपयोग करने के लिए खाली छोड़ दें।"
+      },
+      "dockerSudo": {
+        "label": "Docker चलाएं",
+        "description": "इस होस्ट पर Docker कमांड कैसे चलते हैं। पासवर्ड के साथ Sudo इस होस्ट के लिए सहेजे गए Sudo Password का उपयोग करता है।",
+        "none": "सीधे",
+        "password": "Sudo और सहेजे गए Sudo Password के साथ",
+        "passwordless": "पासवर्ड रहित sudo के साथ"
+      },
       "showPanel": {
         "label": "टर्मिनल में कंटेनर पैनल दिखाएं",
         "description": "इस होस्ट के SSH टर्मिनल के बगल में कंटेनर पैनल खुलने दें।"

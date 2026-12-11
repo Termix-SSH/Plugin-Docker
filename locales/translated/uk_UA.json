@@ -309,6 +309,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "Шлях до CLI",
+        "description": "Повний шлях до програми docker або podman для хостів, де вона не знаходиться у PATH, наприклад /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker на QNAP. Залиште порожнім, щоб використовувати середовище виконання, вказане вище."
+      },
+      "dockerSudo": {
+        "label": "Запуск Docker",
+        "description": "Як виконуються команди Docker на цьому хості. Варіант «Sudo з паролем» використовує пароль Sudo, збережений для цього хоста.",
+        "none": "Безпосередньо",
+        "password": "Через sudo зі збереженим паролем Sudo",
+        "passwordless": "Через sudo без пароля"
+      },
       "showPanel": {
         "label": "Показувати панель контейнерів у терміналах",
         "description": "Дозволити відкривати панель контейнерів поруч із SSH-терміналом цього хоста."

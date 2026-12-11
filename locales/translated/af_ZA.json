@@ -307,6 +307,17 @@
         "docker": "Docker",
         "podman": "Podman"
       },
+      "dockerPath": {
+        "label": "CLI-pad",
+        "description": "Volledige pad na die docker- of podman-program, vir gasheerbedieners waar dit nie op die PATH is nie, soos /share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker op QNAP. Laat leeg om die runtime hierbo te gebruik."
+      },
+      "dockerSudo": {
+        "label": "Voer Docker uit",
+        "description": "Hoe Docker-opdragte op hierdie gasheerbediener uitgevoer word. Sudo met wagwoord gebruik die Sudo-wagwoord wat vir hierdie gasheerbediener gestoor is.",
+        "none": "Direk",
+        "password": "Met sudo en die gestoorde Sudo-wagwoord",
+        "passwordless": "Met wagwoordlose sudo"
+      },
       "showPanel": {
         "label": "Vertoon die houer-paneel in terminale",
         "description": "Laat die houer-paneel oopmaak langs die SSH-terminal van hierdie gasheer."
